@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brain Dump Tracker — Get it out of your head</title>
+<meta name="description" content="The brain dump app built for scattered minds. Capture every thought the second it hits, tag it, and let it go — free on iOS and Android.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Work+Sans:wght@400;500;600&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F2E9;
+    --paper-line:#E7E0D0;
+    --ink:#1C1A2E;
+    --ink-soft:#5B5770;
+    --highlight:#FFD23F;
+    --accent:#FF6F91;
+    --teal:#2D9B8F;
+    --white:#FFFCF6;
+    --radius:18px;
+    --shadow: 0 2px 0 rgba(28,26,46,0.06), 0 12px 24px -12px rgba(28,26,46,0.18);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    font-size:17px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    letter-spacing:-0.02em;
+    margin:0;
+  }
+  .scribble{
+    font-family:'Caveat', cursive;
+    font-weight:700;
+  }
+  a{color:inherit;}
+  img{max-width:100%; display:block;}
+  .wrap{
+    max-width:1120px;
+    margin:0 auto;
+    padding:0 28px;
+  }
+  section{padding:96px 0;}
+  @media (max-width:640px){ section{padding:64px 0;} }
+
+  /* underline highlight */
+  .mark{
+    background: linear-gradient(transparent 62%, var(--highlight) 62%);
+    padding:0 2px;
+  }
+
+  /* ---------- NAV ---------- */
+  header.site{
+    position:sticky; top:0; z-index:50;
+    background:rgba(246,242,233,0.9);
+    backdrop-filter: blur(8px);
+    border-bottom:1px solid var(--paper-line);
+  }
+  .nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 28px;
+    max-width:1120px; margin:0 auto;
+  }
+  .logo{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700; font-size:1.05rem;
+  }
+  .logo-mark{
+    width:30px;height:30px;border-radius:8px;
+    background:var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--highlight); font-family:'Caveat',cursive; font-weight:700; font-size:1.3rem;
+    transform:rotate(-6deg);
+  }
+  .nav-cta{
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--ink); color:var(--white);
+    padding:10px 18px; border-radius:999px;
+    font-size:0.92rem; font-weight:600;
+    text-decoration:none;
+    white-space:nowrap;
+  }
+  .nav-cta:hover{background:#332f4d;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding-top:64px;
+    display:grid;
+    grid-template-columns:1.1fr 1fr;
+    gap:48px;
+    align-items:center;
+  }
+  @media (max-width:900px){ .hero{grid-template-columns:1fr; padding-top:32px;} }
+
+  .eyebrow{
+    display:inline-block;
+    font-size:0.85rem; font-weight:600;
+    color:var(--ink-soft);
+    background:var(--white);
+    border:1px solid var(--paper-line);
+    padding:6px 14px;
+    border-radius:999px;
+    margin-bottom:22px;
+  }
+  .hero h1{
+    font-size:clamp(2.4rem, 5vw, 3.6rem);
+    line-height:1.05;
+  }
+  .hero p.lede{
+    margin-top:22px;
+    font-size:1.15rem;
+    color:var(--ink-soft);
+    max-width:46ch;
+  }
+  .store-row{
+    display:flex; gap:14px; margin-top:34px; flex-wrap:wrap; align-items:center;
+  }
+  .store-row img{height:52px; width:auto;}
+  .rating-note{
+    margin-top:16px; font-size:0.9rem; color:var(--ink-soft);
+  }
+
+  /* hero visual: chaos -> order */
+  .hero-visual{
+    position:relative;
+    min-height:420px;
+  }
+  .note{
+    position:absolute;
+    background:var(--white);
+    border-radius:10px;
+    box-shadow:var(--shadow);
+    padding:14px 16px;
+    font-family:'Caveat', cursive;
+    font-size:1.3rem;
+    line-height:1.2;
+    width:170px;
+    border:1px solid var(--paper-line);
+  }
+  .note.n1{ top:0; left:6%; transform:rotate(-9deg); background:#FFF7DB;}
+  .note.n2{ top:6%; right:2%; transform:rotate(7deg); background:#FFE7ED;}
+  .note.n3{ top:34%; left:0; transform:rotate(4deg); background:#E7F6F2;}
+  .note.n4{ top:38%; right:10%; transform:rotate(-6deg); background:var(--white);}
+  .note.n5{ top:64%; left:16%; transform:rotate(-3deg); background:#FFF7DB;}
+
+  .capture-card{
+    position:absolute;
+    bottom:0; right:4%;
+    width:230px;
+    background:var(--ink);
+    color:var(--white);
+    border-radius:16px;
+    padding:18px;
+    box-shadow:var(--shadow);
+  }
+  .capture-card .title{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600; font-size:0.95rem; margin-bottom:12px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .capture-card .dot{width:8px;height:8px;border-radius:50%; background:var(--highlight);}
+  .capture-item{
+    display:flex; align-items:flex-start; gap:8px;
+    font-size:0.85rem; color:#D9D6E8;
+    padding:7px 0; border-top:1px solid rgba(255,255,255,0.08);
+  }
+  .capture-item:first-of-type{border-top:none;}
+  .tag{
+    font-size:0.68rem; padding:2px 7px; border-radius:999px; font-weight:600;
+    flex-shrink:0; margin-top:1px;
+  }
+  .tag.high{background:var(--accent); color:var(--ink);}
+  .tag.med{background:var(--highlight); color:var(--ink);}
+  .tag.low{background:var(--teal); color:var(--white);}
+
+  /* ---------- SOUND FAMILIAR ---------- */
+  .familiar h2{font-size:clamp(1.9rem,3.4vw,2.6rem); max-width:14ch;}
+  .familiar .sub{color:var(--ink-soft); margin-top:14px; max-width:52ch;}
+  .chaos-grid{
+    margin-top:48px;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:20px;
+  }
+  @media (max-width:900px){ .chaos-grid{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:520px){ .chaos-grid{grid-template-columns:1fr;} }
+  .chaos-card{
+    background:var(--white);
+    border:1px solid var(--paper-line);
+    border-radius:var(--radius);
+    padding:24px 20px;
+    transition:transform .18s ease;
+  }
+  .chaos-card:hover{transform:translateY(-4px);}
+  .chaos-card .emoji{font-size:1.6rem;}
+  .chaos-card p{margin:14px 0 0; font-size:0.98rem; color:var(--ink-soft);}
+
+  /* ---------- HOW IT WORKS ---------- */
+  .how{background:var(--white); border-top:1px solid var(--paper-line); border-bottom:1px solid var(--paper-line);}
+  .how-grid{
+    margin-top:52px;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:36px;
+  }
+  @media (max-width:800px){ .how-grid{grid-template-columns:1fr; gap:40px;} }
+  .step{position:relative; padding-left:0;}
+  .step .num{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:0.85rem; font-weight:700;
+    color:var(--ink-soft);
+    letter-spacing:0.08em;
+  }
+  .step h3{margin-top:10px; font-size:1.3rem;}
+  .step p{margin-top:10px; color:var(--ink-soft);}
+
+  /* ---------- FEATURES ---------- */
+  .features-grid{
+    margin-top:52px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:24px;
+  }
+  @media (max-width:800px){ .features-grid{grid-template-columns:1fr;} }
+  .feature-panel{
+    border-radius:var(--radius);
+    padding:32px;
+    border:1px solid var(--paper-line);
+  }
+  .feature-panel.free{background:var(--white);}
+  .feature-panel.premium{background:var(--ink); color:var(--white);}
+  .feature-panel h3{font-size:1.4rem;}
+  .feature-panel .price{
+    font-family:'Space Grotesk',sans-serif; font-weight:700;
+    font-size:1.1rem; margin-top:6px; color:var(--ink-soft);
+  }
+  .feature-panel.premium .price{color:#C9C5DC;}
+  .feature-list{list-style:none; margin:22px 0 0; padding:0;}
+  .feature-list li{
+    padding:9px 0 9px 26px;
+    position:relative;
+    font-size:0.96rem;
+    border-top:1px solid var(--paper-line);
+  }
+  .feature-panel.premium .feature-list li{border-top:1px solid rgba(255,255,255,0.1);}
+  .feature-list li:first-child{border-top:none;}
+  .feature-list li::before{
+    content:"✓"; position:absolute; left:0; top:9px;
+    color:var(--teal); font-weight:700;
+  }
+  .feature-panel.premium .feature-list li::before{color:var(--highlight);}
+
+  /* ---------- PRIVACY ---------- */
+  .privacy{
+    display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center;
+  }
+  @media (max-width:800px){ .privacy{grid-template-columns:1fr;} }
+  .privacy h2{font-size:clamp(1.9rem,3.4vw,2.5rem); max-width:14ch;}
+  .privacy p{color:var(--ink-soft); margin-top:16px; max-width:48ch;}
+  .privacy-badge{
+    background:var(--white); border:1px solid var(--paper-line); border-radius:var(--radius);
+    padding:32px;
+  }
+  .privacy-badge .big{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:1.3rem;}
+  .privacy-badge ul{margin:18px 0 0; padding-left:20px; color:var(--ink-soft);}
+  .privacy-badge li{margin-bottom:8px;}
+
+  /* ---------- PRICING ---------- */
+  .pricing{background:var(--white); border-top:1px solid var(--paper-line); border-bottom:1px solid var(--paper-line);}
+  .price-grid{
+    margin-top:52px;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:22px;
+  }
+  @media (max-width:800px){ .price-grid{grid-template-columns:1fr;} }
+  .price-card{
+    border:1px solid var(--paper-line);
+    border-radius:var(--radius);
+    padding:28px;
+    background:var(--paper);
+  }
+  .price-card.featured{
+    border-color:var(--ink);
+    background:var(--ink);
+    color:var(--white);
+    position:relative;
+  }
+  .price-card .plan{font-size:0.9rem; color:var(--ink-soft); font-weight:600; text-transform:uppercase; letter-spacing:0.06em;}
+  .price-card.featured .plan{color:#C9C5DC;}
+  .price-card .amount{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:2.1rem; margin-top:8px;}
+  .price-card .cadence{color:var(--ink-soft); font-size:0.9rem;}
+  .price-card.featured .cadence{color:#C9C5DC;}
+  .badge-save{
+    position:absolute; top:-12px; right:20px;
+    background:var(--highlight); color:var(--ink);
+    font-size:0.72rem; font-weight:700;
+    padding:5px 10px; border-radius:999px;
+  }
+
+  /* ---------- FINAL CTA ---------- */
+  .final-cta{text-align:center;}
+  .final-cta h2{font-size:clamp(2rem,4vw,3rem); max-width:18ch; margin:0 auto;}
+  .final-cta p{color:var(--ink-soft); margin:18px auto 0; max-width:44ch;}
+  .final-cta .store-row{justify-content:center; margin-top:36px;}
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    border-top:1px solid var(--paper-line);
+    padding:36px 0;
+    font-size:0.85rem;
+    color:var(--ink-soft);
+  }
+  .footer-row{
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
+  }
+  footer a{text-decoration:underline; text-underline-offset:3px;}
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    .chaos-card{transition:none;}
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="nav">
+    <div class="logo">
+      <span class="logo-mark">B</span>
+      Brain Dump Tracker
+    </div>
+    <a class="nav-cta" href="#get">Get the app →</a>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero wrap" id="get">
+    <div>
+      <span class="eyebrow">Made for scattered minds</span>
+      <h1>Get it out of your head <span class="mark">before it disappears.</span></h1>
+      <p class="lede">Every stray thought, half-idea, and "wait, I need to remember this" — captured in one tap. Sort it later. Or never. That's the point.</p>
+      <div class="store-row">
+        <a href="https://apps.apple.com/us/app/brain-dump-tracker/id6755293883" aria-label="Download on the App Store">
+          <img src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store">
+        </a>
+        <a href="https://play.google.com/store/apps/details?id=com.braindumptracker.app&hl=en" aria-label="Get it on Google Play">
+          <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play">
+        </a>
+      </div>
+      <p class="rating-note">Free to start · No account needed · Nothing leaves your device</p>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <div class="note n1">call the dentist??</div>
+      <div class="note n2">idea for the newsletter thing</div>
+      <div class="note n3">why did I walk in here</div>
+      <div class="note n4">buy mom's bday gift</div>
+      <div class="note n5">that podcast recommendation</div>
+      <div class="capture-card">
+        <div class="title"><span class="dot"></span>Today's dump</div>
+        <div class="capture-item"><span class="tag high">High</span>Dentist — reschedule to Friday</div>
+        <div class="capture-item"><span class="tag med">Med</span>Newsletter idea: "slow mornings"</div>
+        <div class="capture-item"><span class="tag low">Low</span>Mom's gift — candle set?</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOUND FAMILIAR -->
+  <section class="familiar wrap">
+    <h2>Sound familiar?</h2>
+    <p class="sub">Brain Dump Tracker exists because sticky notes fall off, Notes apps become graveyards, and "I'll remember it" almost never works out.</p>
+    <div class="chaos-grid">
+      <div class="chaos-card">
+        <div class="emoji">💭</div>
+        <p>A great idea hits mid-shower and is gone by the time you're dressed.</p>
+      </div>
+      <div class="chaos-card">
+        <div class="emoji">📝</div>
+        <p>Seventeen half-finished to-do lists across four different apps.</p>
+      </div>
+      <div class="chaos-card">
+        <div class="emoji">🌀</div>
+        <p>So many open loops in your head that starting anything feels impossible.</p>
+      </div>
+      <div class="chaos-card">
+        <div class="emoji">😮‍💨</div>
+        <p>The dread of "organizing" before you've even captured the thought.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how">
+    <div class="wrap">
+      <h2 style="font-size:clamp(1.9rem,3.4vw,2.6rem);">Three steps. No decisions required.</h2>
+      <div class="how-grid">
+        <div class="step">
+          <div class="num">01 — DUMP</div>
+          <h3>Say it, don't sort it</h3>
+          <p>Open the app, type the thought, done. No folders to pick, no categories to decide on first. Capture always comes before order.</p>
+        </div>
+        <div class="step">
+          <div class="num">02 — TAG</div>
+          <h3>Mark what matters, later</h3>
+          <p>When you're ready — not before — flag priority and let smart categorization group things for you automatically.</p>
+        </div>
+        <div class="step">
+          <div class="num">03 — SEE</div>
+          <h3>Watch the patterns show up</h3>
+          <p>Monthly analytics show you what's actually been on your mind — category breakdowns, priority trends, and what you're circling back to.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="wrap">
+    <h2 style="font-size:clamp(1.9rem,3.4vw,2.6rem);">What you get</h2>
+    <div class="features-grid">
+      <div class="feature-panel free">
+        <h3>Free</h3>
+        <div class="price">$0 forever</div>
+        <ul class="feature-list">
+          <li>Quick capture with smart categorization</li>
+          <li>Priority levels</li>
+          <li>Search and filtering</li>
+          <li>Task completion tracking</li>
+          <li>1 brain dump per day</li>
+        </ul>
+      </div>
+      <div class="feature-panel premium">
+        <h3>Premium</h3>
+        <div class="price">From $1.99/month</div>
+        <ul class="feature-list">
+          <li>Unlimited brain dumps</li>
+          <li>Full monthly analytics</li>
+          <li>Thought pattern insights</li>
+          <li>Priority support</li>
+          <li>Everything in Free</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRIVACY -->
+  <section class="wrap privacy">
+    <div>
+      <h2>Your thoughts stay <span class="mark">your business.</span></h2>
+      <p>No account to create. No cloud sync scraping your 2am ideas. Brain Dump Tracker was built on the assumption that a brain dump app should be the one place you don't have to self-censor.</p>
+    </div>
+    <div class="privacy-badge">
+      <div class="big">Data not collected</div>
+      <ul>
+        <li>Everything stays on your device</li>
+        <li>No content is read, accessed, or stored by us</li>
+        <li>No login required to use the app</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="pricing">
+    <div class="wrap">
+      <h2 style="font-size:clamp(1.9rem,3.4vw,2.6rem);">Simple pricing</h2>
+      <div class="price-grid">
+        <div class="price-card">
+          <div class="plan">Monthly</div>
+          <div class="amount">$1.99</div>
+          <div class="cadence">per month</div>
+        </div>
+        <div class="price-card featured">
+          <span class="badge-save">Best value</span>
+          <div class="plan">Annual</div>
+          <div class="amount">$6.99</div>
+          <div class="cadence">per year</div>
+        </div>
+        <div class="price-card">
+          <div class="plan">Lifetime</div>
+          <div class="amount">$19.99</div>
+          <div class="cadence">pay once</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="wrap final-cta">
+    <h2>Stop trying to hold it all in your head.</h2>
+    <p>Free to download, free to use every day. Your first dump takes ten seconds.</p>
+    <div class="store-row">
+      <a href="https://apps.apple.com/us/app/brain-dump-tracker/id6755293883" aria-label="Download on the App Store">
+        <img src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store">
+      </a>
+      <a href="https://play.google.com/store/apps/details?id=com.braindumptracker.app&hl=en" aria-label="Get it on Google Play">
+        <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play">
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-row">
+    <div>© 2026 Egy Adhitama · Brain Dump Tracker</div>
+    <div><a href="https://egyad.github.io/braindumptracker/">Privacy Policy</a></div>
+  </div>
+</footer>
+
+</body>
+</html>
