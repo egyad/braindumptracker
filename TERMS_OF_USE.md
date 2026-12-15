@@ -162,8 +162,8 @@ Our failure to enforce any right or provision of these Terms will not be conside
 
 If you have any questions about these Terms of Use, please contact us at:
 
-**Email:** [Your Contact Email]  
-**Website:** [Your Website]
+**Email:** hello@maupost.online
+
 
 ---
 
